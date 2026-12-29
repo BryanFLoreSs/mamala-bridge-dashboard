@@ -14,17 +14,17 @@ export function SevenDayChart({ days }: SevenDayChartProps) {
   const maxM = 5.0;
 
   return (
-    <section className="glass-card p-5 sm:p-6 flex flex-col justify-between">
+    <section className="glass-card p-4 sm:p-5 flex-1 min-h-0 flex flex-col justify-between">
       {/* Header + Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div className="flex items-baseline gap-2">
-          <h2 className="text-[17px] font-semibold tracking-tight text-[#1e1e1c]">
+          <h2 className="text-[16px] font-semibold tracking-tight text-[#1e1e1c]">
             Last 7 days
           </h2>
-          <span className="text-[12.5px] text-[#7c7970]">· m · tap a day</span>
+          <span className="text-[12px] text-[#7c7970]">· m · tap a day</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3.5 text-[12px] text-[#5c5952]">
+        <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-[#5c5952]">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-[3px] bg-[#dca846]" />
             Peak WL
@@ -45,9 +45,9 @@ export function SevenDayChart({ days }: SevenDayChartProps) {
       </div>
 
       {/* Grouped Bar Chart */}
-      <div className="relative flex gap-3 items-stretch">
+      <div className="relative flex-1 min-h-0 flex gap-2.5 items-stretch">
         {/* Y-Axis Labels */}
-        <div className="flex flex-col justify-between text-[11px] text-[#7c7970] pb-7 pt-1 tabular-nums text-right w-7 shrink-0">
+        <div className="flex flex-col justify-between text-[10.5px] text-[#7c7970] pb-6 pt-1 tabular-nums text-right w-7 shrink-0">
           <span>5 m</span>
           <span>4</span>
           <span>3</span>
@@ -57,9 +57,9 @@ export function SevenDayChart({ days }: SevenDayChartProps) {
         </div>
 
         {/* Bars Grid */}
-        <div className="relative flex-1 grid grid-cols-7 gap-1.5 sm:gap-2.5 items-end pt-1">
+        <div className="relative flex-1 min-h-0 grid grid-cols-7 gap-1.5 sm:gap-2 items-stretch pt-1">
           {/* Subtle horizontal gridlines */}
-          <div className="pointer-events-none absolute inset-x-0 top-1 bottom-7 flex flex-col justify-between">
+          <div className="pointer-events-none absolute inset-x-0 top-1 bottom-6 flex flex-col justify-between">
             {[0, 1, 2, 3, 4, 5].map((idx) => (
               <div
                 key={idx}
@@ -82,7 +82,7 @@ export function SevenDayChart({ days }: SevenDayChartProps) {
                 key={d.dayKey}
                 type="button"
                 onClick={() => setSelectedKey(d.dayKey)}
-                className={`relative z-10 flex flex-col items-center rounded-2xl px-1.5 pt-2 pb-1.5 transition-all cursor-pointer ${
+                className={`relative z-10 flex flex-col items-center justify-end rounded-2xl px-1.5 pt-1.5 pb-1 transition-all cursor-pointer ${
                   isSelected
                     ? "bg-[#e7e2d6]/85 ring-1 ring-[#d6d0c1]"
                     : d.isToday
@@ -90,7 +90,7 @@ export function SevenDayChart({ days }: SevenDayChartProps) {
                     : "hover:bg-[#ece8dd]/45"
                 }`}
               >
-                <div className="w-full h-[126px] flex items-end justify-center gap-[3px] sm:gap-1 px-0.5">
+                <div className="w-full flex-1 min-h-[76px] max-h-[130px] flex items-end justify-center gap-[3px] sm:gap-1 px-0.5">
                   <div
                     className="w-2 sm:w-2.5 rounded-t-[4px] bg-[#dca846] transition-all duration-300"
                     style={{ height: `${peakPct}%` }}
@@ -125,7 +125,7 @@ export function SevenDayChart({ days }: SevenDayChartProps) {
 
       {/* Selected Day Strip */}
       {selectedDay && (
-        <div className="mt-3 pt-3 border-t border-[#e5e1d7] flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#5c5952] tabular-nums">
+        <div className="shrink-0 mt-2 pt-2 border-t border-[#e5e1d7] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#5c5952] tabular-nums">
           <div>
             <span className="font-semibold text-[#1e1e1c]">{selectedDay.dateLabel}:</span>{" "}
             Peak <strong className="text-[#1e1e1c]">{selectedDay.peakWlM.toFixed(2)} m</strong> · Avg{" "}

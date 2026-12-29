@@ -30,15 +30,15 @@ export function WaterLevelChart({
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // SVG coordinate geometry (faithful to the dual-panel Energy inspo)
+  // SVG coordinate geometry (compact dual-panel for single-screen bento fit)
   const W = 780;
-  const H = 376;
+  const H = 300;
   const padL = 42;
   const padR = 46;
-  const upperTop = 26;
-  const upperBot = 228;
-  const lowerTop = 256;
-  const lowerBot = 342;
+  const upperTop = 22;
+  const upperBot = 176;
+  const lowerTop = 202;
+  const lowerBot = 274;
   const plotW = W - padL - padR;
 
   const maxWl = 5.0; // Sensor height H = 5.00 m
@@ -109,9 +109,9 @@ export function WaterLevelChart({
   ];
 
   return (
-    <section className="glass-card p-5 sm:p-6 flex flex-col justify-between">
+    <section className="glass-card p-4 sm:p-5 flex-1 min-h-0 flex flex-col justify-between">
       {/* Top Controls + Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="inline-flex items-center rounded-full bg-[#e6e2d8]/80 p-1">
             <button
@@ -174,11 +174,12 @@ export function WaterLevelChart({
       </div>
 
       {/* Main Dual-Panel SVG */}
-      <div className="relative w-full select-none">
+      <div className="relative flex-1 min-h-0 w-full select-none flex items-center">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full h-auto overflow-visible touch-none"
+          preserveAspectRatio="xMidYMid meet"
+          className="w-full h-full max-h-full overflow-visible touch-none"
           onPointerDown={(e) => {
             setIsDragging(true);
             handlePointer(e.clientX);

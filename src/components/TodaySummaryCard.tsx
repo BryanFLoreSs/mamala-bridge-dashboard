@@ -41,14 +41,14 @@ export function TodaySummaryCard({
     : "5s poll · 5m LTE";
 
   return (
-    <section className="glass-card p-5 sm:p-6 flex flex-col justify-between">
+    <section className="glass-card p-4 sm:p-5 flex-1 min-h-0 flex flex-col justify-between">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-[17px] font-semibold tracking-tight text-[#1e1e1c]">
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="text-[16px] font-semibold tracking-tight text-[#1e1e1c]">
           Today
         </h2>
         <span
-          className="text-[12.5px] font-medium"
+          className="text-[12px] font-medium"
           style={{ color: CLASS_ACCENT[scenario.warningClass] }}
         >
           {scenario.warningClass === "OUT_OF_RANGE_HIGH"
@@ -58,14 +58,14 @@ export function TodaySummaryCard({
       </div>
 
       {/* Primary Key-Value Rows matching inspo */}
-      <div className="space-y-2.5 text-[13.5px] tabular-nums">
+      <div className="space-y-1.5 text-[12.5px] xl:text-[13px] tabular-nums">
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-[#6f6d66]">Water level</span>
           <span className="text-[#1e1e1c]">
-            <strong className="font-semibold text-[14.5px]">
+            <strong className="font-semibold text-[13.5px] xl:text-[14px]">
               {scenario.currentWlM.toFixed(2)} m
             </strong>{" "}
-            <span className="text-[#6f6d66] text-[12.5px]">of 5.00 m H</span>
+            <span className="text-[#6f6d66] text-[12px]">of 5.00 m H</span>
           </span>
         </div>
 
@@ -104,17 +104,17 @@ export function TodaySummaryCard({
       </div>
 
       {/* Divider + Highlighted Footer Rows matching inspo */}
-      <div className="mt-4 pt-3.5 border-t border-[#e5e1d7] space-y-2 tabular-nums">
+      <div className="mt-2.5 pt-2.5 border-t border-[#e5e1d7] space-y-1.5 tabular-nums">
         <div className="flex items-center justify-between">
-          <span className="text-[13.5px] text-[#6f6d66]">Next threshold</span>
+          <span className="text-[12.5px] text-[#6f6d66]">Next threshold</span>
           <span
-            className="text-[16px] font-semibold tracking-tight"
+            className="text-[14.5px] xl:text-[15.5px] font-semibold tracking-tight"
             style={{ color: CLASS_ACCENT[scenario.warningClass] }}
           >
             {nextStageText}
           </span>
         </div>
-        <div className="flex items-center justify-between text-[13px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#6f6d66]">Telemetry · Last sync</span>
           <span className="font-semibold text-[#1e1e1c]">
             {cadenceText} ({lastPacketLabel})

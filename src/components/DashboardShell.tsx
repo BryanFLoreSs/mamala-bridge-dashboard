@@ -270,7 +270,7 @@ export function DashboardShell() {
       : null;
 
   return (
-    <div className="min-h-screen px-4 py-5 sm:px-7 sm:py-7 max-w-[1380px] mx-auto">
+    <div className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col px-4 py-3.5 sm:px-6 sm:py-4 max-w-[1440px] mx-auto">
       {/* WCAG-safe screen-edge emergency vignette synced to siren ON phase */}
       {isWarningActive && stageTheme?.vignetteShadow && (
         <div
@@ -283,20 +283,20 @@ export function DashboardShell() {
       )}
 
       {/* Top Header Bar matching inspo */}
-      <header className="flex flex-wrap items-center justify-between gap-4 mb-5">
+      <header className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 mb-3">
         <div>
-          <h1 className="text-[28px] sm:text-[31px] font-semibold tracking-tight text-[#1e1e1c] leading-tight">
+          <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-tight text-[#1e1e1c] leading-none">
             Mamala Bridge
           </h1>
-          <p className="text-[13.5px] text-[#6f6d66] mt-0.5">
+          <p className="text-[12.5px] text-[#6f6d66] mt-1">
             {clockLabel} · Brgy. Casisang, Malaybalay City
           </p>
         </div>
 
         {/* Right Header Pills */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Status Pill 1: Now · Warning Class */}
-          <div className="glass-pill rounded-full px-3.5 py-2 text-[13px] flex items-center gap-1.5 tabular-nums">
+          <div className="glass-pill rounded-full px-3 py-1.5 text-[12px] flex items-center gap-1.5 tabular-nums">
             <span className="relative flex h-2.5 w-2.5 items-center justify-center">
               {isWarningActive && sirenPhase.isOn && (
                 <span
@@ -318,7 +318,7 @@ export function DashboardShell() {
           </div>
 
           {/* Status Pill 2: Smart LTE Signal */}
-          <div className="glass-pill rounded-full px-3.5 py-2 text-[13px] flex items-center gap-1.5 tabular-nums">
+          <div className="glass-pill rounded-full px-3 py-1.5 text-[12px] flex items-center gap-1.5 tabular-nums">
             <span className="text-[#6f6d66]">Smart LTE ·</span>
             <span className="font-semibold" style={{ color: lteQuality.color }}>
               {lteQuality.text}
@@ -333,7 +333,7 @@ export function DashboardShell() {
             type="button"
             onClick={toggleSound}
             title="Toggle simulated 30-second horn siren audio"
-            className={`glass-pill rounded-full px-3.5 py-2 text-[13px] font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`glass-pill rounded-full px-3 py-1.5 text-[12px] font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
               soundEnabled
                 ? isWarningActive
                   ? "ring-1 ring-[#c24136]/40 text-[#9e2c23]"
@@ -350,13 +350,13 @@ export function DashboardShell() {
           </button>
 
           {/* Demo Scenario Selector Pill */}
-          <div className="glass-pill rounded-full px-3 py-1.5 flex items-center gap-1.5">
+          <div className="glass-pill rounded-full px-3 py-1 text-[12px] flex items-center gap-1.5">
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#6f6d66]" />
             <select
               aria-label="Select demo scenario"
               value={scenarioId}
               onChange={(e) => setScenarioId(e.target.value as ScenarioId)}
-              className="bg-transparent text-[13px] font-medium text-[#1e1e1c] outline-none cursor-pointer pr-1"
+              className="bg-transparent text-[12px] font-medium text-[#1e1e1c] outline-none cursor-pointer pr-1"
             >
               {Object.values(SCENARIO_PRESETS).map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -373,7 +373,7 @@ export function DashboardShell() {
               setActiveTab("overview");
               setMenuOpen(false);
             }}
-            className={`glass-pill rounded-full px-3.5 py-2 text-[13px] font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`glass-pill rounded-full px-3 py-1.5 text-[12px] font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
               activeTab === "overview"
                 ? "text-[#1e1e1c] ring-1 ring-[#1e1e1c]/15"
                 : "text-[#5c5952] hover:text-[#1e1e1c]"
@@ -388,7 +388,7 @@ export function DashboardShell() {
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              className={`glass-pill rounded-full px-3.5 py-2 text-[13px] font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`glass-pill rounded-full px-3 py-1.5 text-[12px] font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab !== "overview" || menuOpen
                   ? "text-[#1e1e1c] ring-1 ring-[#1e1e1c]/15"
                   : "text-[#5c5952] hover:text-[#1e1e1c]"
@@ -453,15 +453,15 @@ export function DashboardShell() {
 
       {/* Station Offline (>15 min) Watchdog Banner */}
       {activeScenario.isOffline && (
-        <div className="mb-4 rounded-2xl bg-[#c24136]/12 border border-[#c24136]/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#7e221b]">
-          <div className="flex items-center gap-2.5">
+        <div className="shrink-0 mb-3 rounded-[18px] bg-[#c24136]/12 border border-[#c24136]/30 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#7e221b]">
+          <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-[#c24136] shrink-0" />
             <span>
               <strong>STATION OFFLINE ({activeScenario.silentMinutes} min silent):</strong>{" "}
-              Last LTE telemetry received at {lastPacketLabel}. Autonomous 30s local horn siren &amp; LED beacon remain active on site.
+              Last LTE telemetry at {lastPacketLabel}. Local 30s siren &amp; LED beacon remain autonomous.
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 text-[12px] font-semibold">
+          <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold">
             <Radio className="w-3.5 h-3.5" />
             Retrying Smart 4G LTE
           </span>
@@ -471,12 +471,12 @@ export function DashboardShell() {
       {/* Synchronized Live Siren & IP65 LED Beacon Banner (Yellow / Orange / Red / Blind-Zone) */}
       {isWarningActive && stageTheme && (
         <div
-          className={`mb-4 rounded-[20px] border px-4 py-3 backdrop-blur-md transition-all duration-300 ${stageTheme.bgClass} ${stageTheme.borderClass}`}
+          className={`shrink-0 mb-3 rounded-[18px] border px-3.5 py-2 backdrop-blur-md transition-all duration-300 ${stageTheme.bgClass} ${stageTheme.borderClass}`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
               {/* Pulsing IP65 Visual LED Beacon */}
-              <div className="relative flex h-8 w-8 items-center justify-center shrink-0">
+              <div className="relative flex h-6 w-6 items-center justify-center shrink-0">
                 {sirenPhase.isOn && (
                   <span
                     className="absolute inset-0 rounded-full animate-beacon-ring"
@@ -484,44 +484,42 @@ export function DashboardShell() {
                   />
                 )}
                 <span
-                  className="relative flex h-4 w-4 rounded-full border-2 border-white shadow-sm transition-all duration-300"
+                  className="relative flex h-3.5 w-3.5 rounded-full border-2 border-white shadow-sm transition-all duration-300"
                   style={{
                     backgroundColor: sirenPhase.isOn ? stageTheme.color : "#b6b1a6",
                     boxShadow: sirenPhase.isOn
-                      ? `0 0 14px ${stageTheme.color}`
+                      ? `0 0 12px ${stageTheme.color}`
                       : "none",
                   }}
                 />
               </div>
 
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="text-[12.5px] font-bold tracking-wide"
-                    style={{ color: stageTheme.color }}
-                  >
-                    {stageTheme.title}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums transition-colors duration-200 ${
-                      sirenPhase.isOn
-                        ? "text-white"
-                        : "bg-white/70 text-[#6f6d66]"
-                    }`}
-                    style={
-                      sirenPhase.isOn
-                        ? { backgroundColor: stageTheme.color }
-                        : undefined
-                    }
-                  >
-                    {sirenPhase.isOn ? "HORN ON" : "HORN OFF"}
-                  </span>
-                </div>
-                <p className="text-[12.5px] text-[#4a4842] tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums">
+                <span
+                  className="text-[12px] font-bold tracking-wide"
+                  style={{ color: stageTheme.color }}
+                >
+                  {stageTheme.title}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold transition-colors duration-200 ${
+                    sirenPhase.isOn
+                      ? "text-white"
+                      : "bg-white/70 text-[#6f6d66]"
+                  }`}
+                  style={
+                    sirenPhase.isOn
+                      ? { backgroundColor: stageTheme.color }
+                      : undefined
+                  }
+                >
+                  {sirenPhase.isOn ? "HORN ON" : "HORN OFF"}
+                </span>
+                <span className="text-[12px] text-[#4a4842]">
                   WL {activeScenario.currentWlM.toFixed(2)} m ·{" "}
                   {activeScenario.activePatternLabel} ·{" "}
                   {sirenPhase.elapsedSec.toFixed(1)}s / 30.0s
-                </p>
+                </span>
               </div>
             </div>
 
@@ -531,27 +529,27 @@ export function DashboardShell() {
                   <button
                     type="button"
                     onClick={() => setSirenElapsedSec(0)}
-                    className="glass-pill rounded-full px-3 py-1.5 text-[12px] font-medium text-[#1e1e1c] inline-flex items-center gap-1.5 cursor-pointer hover:bg-white"
+                    className="glass-pill rounded-full px-2.5 py-1 text-[11.5px] font-medium text-[#1e1e1c] inline-flex items-center gap-1 cursor-pointer hover:bg-white"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Replay 30s
+                    <RotateCcw className="w-3 h-3" />
+                    Replay
                   </button>
                 )}
 
               <button
                 type="button"
                 onClick={toggleSound}
-                className="rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-white inline-flex items-center gap-1.5 shadow-xs transition-opacity hover:opacity-90 cursor-pointer"
+                className="rounded-full px-3 py-1 text-[11.5px] font-semibold text-white inline-flex items-center gap-1.5 shadow-xs transition-opacity hover:opacity-90 cursor-pointer"
                 style={{ backgroundColor: stageTheme.color }}
               >
                 {soundEnabled ? (
                   <>
-                    <VolumeX className="w-3.5 h-3.5" />
+                    <VolumeX className="w-3 h-3" />
                     Mute Siren
                   </>
                 ) : (
                   <>
-                    <Volume2 className="w-3.5 h-3.5" />
+                    <Volume2 className="w-3 h-3" />
                     Play Siren
                   </>
                 )}
@@ -560,7 +558,7 @@ export function DashboardShell() {
           </div>
 
           {/* 30-second live progress bar */}
-          <div className="mt-2.5 h-1.5 w-full rounded-full bg-white/55 overflow-hidden">
+          <div className="mt-1.5 h-1 w-full rounded-full bg-white/55 overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-200"
               style={{
@@ -574,11 +572,11 @@ export function DashboardShell() {
 
       {/* Main Content Views */}
       {activeTab === "overview" && (
-        <main className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
           {/* Left Column (approx 68% -> 8/12 cols) */}
-          <div className="lg:col-span-8 flex flex-col gap-4">
+          <div className="lg:col-span-8 flex flex-col gap-3.5 min-h-0">
             <div
-              className="rounded-[24px] transition-shadow duration-300"
+              className="flex-[1.55] min-h-0 flex flex-col rounded-[24px] transition-shadow duration-300"
               style={
                 isWarningActive && sirenPhase.isOn && stageTheme
                   ? { boxShadow: `0 0 0 2px ${stageTheme.color}55` }
@@ -597,7 +595,7 @@ export function DashboardShell() {
           </div>
 
           {/* Right Column (approx 32% -> 4/12 cols) */}
-          <div className="lg:col-span-4 flex flex-col gap-4">
+          <div className="lg:col-span-4 flex flex-col gap-3.5 min-h-0">
             <StationPowerCard scenario={activeScenario} readings={readings} />
             <TodaySummaryCard
               scenario={activeScenario}
@@ -610,25 +608,29 @@ export function DashboardShell() {
       )}
 
       {activeTab === "logs" && (
-        <AlertLogsView
-          alerts={alerts}
-          readings={readings}
-          onAcknowledge={handleAcknowledge}
-        />
+        <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
+          <AlertLogsView
+            alerts={alerts}
+            readings={readings}
+            onAcknowledge={handleAcknowledge}
+          />
+        </div>
       )}
 
       {activeTab === "rules" && (
-        <ThresholdRulesView
-          thresholds={thresholds}
-          userRole={userRole}
-          onUpdateThresholds={setThresholds}
-          onResetThresholds={() => setThresholds(DEFAULT_THRESHOLDS)}
-          onAuditionStage={handleAuditionStage}
-        />
+        <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
+          <ThresholdRulesView
+            thresholds={thresholds}
+            userRole={userRole}
+            onUpdateThresholds={setThresholds}
+            onResetThresholds={() => setThresholds(DEFAULT_THRESHOLDS)}
+            onAuditionStage={handleAuditionStage}
+          />
+        </div>
       )}
 
       {/* Subtle Footer */}
-      <footer className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#7c7970] px-1">
+      <footer className="shrink-0 mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7c7970] px-1">
         <span>
           {STATION_INFO.stationName} · {STATION_INFO.firmwareVersion} · JSN-SR04T V3.0 + DS18B20
         </span>
