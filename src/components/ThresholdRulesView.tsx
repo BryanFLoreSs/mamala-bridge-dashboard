@@ -9,6 +9,7 @@ interface ThresholdRulesViewProps {
   userRole: UserRole;
   onUpdateThresholds: (next: ThresholdConfig) => void;
   onResetThresholds: () => void;
+  onAuditionStage: (stage: "yellow" | "orange" | "red") => void;
 }
 
 export function ThresholdRulesView({
@@ -16,11 +17,13 @@ export function ThresholdRulesView({
   userRole,
   onUpdateThresholds,
   onResetThresholds,
+  onAuditionStage,
 }: ThresholdRulesViewProps) {
   const isAdmin = userRole === "admin";
 
   const sirenPatterns = [
     {
+      scenarioKey: "yellow" as const,
       stage: "Yellow Alert (Level 1)",
       range: `>= ${thresholds.yellowMinM.toFixed(2)} m to < ${thresholds.orangeMinM.toFixed(2)} m`,
       pattern: "2 s ON / 3 s OFF · 6 cycles (30 s total)",
@@ -29,6 +32,7 @@ export function ThresholdRulesView({
       blocks: [2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3],
     },
     {
+      scenarioKey: "orange" as const,
       stage: "Orange Alarm (Level 2)",
       range: `>= ${thresholds.orangeMinM.toFixed(2)} m to < ${thresholds.redMinM.toFixed(2)} m`,
       pattern: "4 s ON / 2 s OFF · 5 cycles (30 s total)",
@@ -37,6 +41,7 @@ export function ThresholdRulesView({
       blocks: [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
     },
     {
+      scenarioKey: "red" as const,
       stage: "Red Critical (Level 3)",
       range: `>= ${thresholds.redMinM.toFixed(2)} m or d < 20 cm`,
       pattern: "8 s ON / 2 s OFF · 3 cycles (30 s total)",
@@ -97,9 +102,19 @@ export function ThresholdRulesView({
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between text-[12px] text-[#6f6d66] tabular-nums">
+              <div className="flex flex-wrap items-center justify-between text-[12px] text-[#6f6d66] tabular-nums gap-2">
                 <span>{sp.pattern}</span>
-                <span className="font-medium text-[#1e1e1c]">{sp.duty}</span>
+                <div className="flex items-center gap-3">
+                  <span className="font-medium text-[#1e1e1c]">{sp.duty}</span>
+                  <button
+                    type="button"
+                    onClick={() => onAuditionStage(sp.scenarioKey)}
+                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold text-white cursor-pointer hover:opacity-90 transition-opacity"
+                    style={{ backgroundColor: sp.color }}
+                  >
+                    Test 30s Pattern
+                  </button>
+                </div>
               </div>
             </div>
           ))}

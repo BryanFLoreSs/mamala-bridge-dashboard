@@ -37,3 +37,31 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow: 0 1px 8px rgba(40, 36, 28, 0.04);
 }
+
+@keyframes beacon-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.15;
+  }
+}
+
+@keyframes vignette-breathe {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-beacon-ring {
+  animation: beacon-pulse 1.2s ease-in-out infinite;
+}
+
+.animate-vignette-breathe {
+  animation: vignette-breathe 1.6s ease-in-out infinite;
+}

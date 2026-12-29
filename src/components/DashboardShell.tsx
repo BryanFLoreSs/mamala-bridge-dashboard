@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Home,
   LayoutGrid,
   Radio,
+  RotateCcw,
   Shield,
   SlidersHorizontal,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import {
   buildDaySeries,
@@ -17,6 +20,7 @@ import {
   SCENARIO_PRESETS,
   STATION_INFO,
 } from "@/lib/mockTelemetry";
+import { getSirenPhaseAt, SirenAudioController } from "@/lib/sirenEngine";
 import {
   AlertEvent,
   NavTab,
@@ -48,6 +52,46 @@ const PILL_DOT_COLOR: Record<WarningClass, string> = {
   OUT_OF_RANGE_HIGH: "#c24136",
 };
 
+const STAGE_THEME: Record<
+  Exclude<WarningClass, "Normal">,
+  {
+    color: string;
+    bgClass: string;
+    borderClass: string;
+    title: string;
+    vignetteShadow: string | null;
+  }
+> = {
+  Yellow: {
+    color: "#c89428",
+    bgClass: "bg-[#dca846]/14",
+    borderClass: "border-[#c89428]/35",
+    title: "YELLOW ALERT · LEVEL 1",
+    vignetteShadow: null,
+  },
+  Orange: {
+    color: "#d16d2f",
+    bgClass: "bg-[#d16d2f]/14",
+    borderClass: "border-[#d16d2f]/40",
+    title: "ORANGE ALARM · LEVEL 2",
+    vignetteShadow: "inset 0 0 70px rgba(209, 109, 47, 0.20)",
+  },
+  Red: {
+    color: "#c24136",
+    bgClass: "bg-[#c24136]/14",
+    borderClass: "border-[#c24136]/45",
+    title: "RED CRITICAL · LEVEL 3",
+    vignetteShadow: "inset 0 0 95px rgba(194, 65, 54, 0.30)",
+  },
+  OUT_OF_RANGE_HIGH: {
+    color: "#c24136",
+    bgClass: "bg-[#c24136]/16",
+    borderClass: "border-[#c24136]/50",
+    title: "BLIND-ZONE RED LATCH (OUT_OF_RANGE_HIGH)",
+    vignetteShadow: "inset 0 0 100px rgba(194, 65, 54, 0.34)",
+  },
+};
+
 export function DashboardShell() {
   const [scenarioId, setScenarioId] = useState<ScenarioId>("normal");
   const [day, setDay] = useState<"today" | "yesterday">("today");
@@ -59,6 +103,9 @@ export function DashboardShell() {
   const [alerts, setAlerts] = useState<AlertEvent[]>(INITIAL_ALERT_EVENTS);
   const [liveJitter, setLiveJitter] = useState(0);
   const [clockLabel, setClockLabel] = useState("Sunday 27 December · 9:45 pm");
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [sirenElapsedSec, setSirenElapsedSec] = useState(0);
+  const audioRef = useRef<SirenAudioController | null>(null);
 
   // Hydration-safe client clock + subtle 5-second ultrasonic sample jitter
   useEffect(() => {
@@ -102,6 +149,82 @@ export function DashboardShell() {
     };
   }, [baseScenario, liveJitter]);
 
+  const isWarningActive =
+    activeScenario.warningClass !== "Normal" && !activeScenario.isOffline;
+
+  // Reset 30-second siren timeline whenever scenario changes
+  useEffect(() => {
+    setSirenElapsedSec(0);
+  }, [scenarioId]);
+
+  // 200 ms precision tick for the 30-second rhythmic siren & LED beacon
+  useEffect(() => {
+    if (!isWarningActive) return;
+    const isRepeating = activeScenario.warningClass !== "Yellow";
+    const timer = setInterval(() => {
+      setSirenElapsedSec((prev) => {
+        const next = Number((prev + 0.2).toFixed(1));
+        if (next >= 30) {
+          return isRepeating ? 0 : 30;
+        }
+        return next;
+      });
+    }, 200);
+    return () => clearInterval(timer);
+  }, [isWarningActive, activeScenario.warningClass]);
+
+  const sirenPhase = useMemo(
+    () => getSirenPhaseAt(activeScenario.warningClass, sirenElapsedSec),
+    [activeScenario.warningClass, sirenElapsedSec]
+  );
+
+  // Sync Web Audio horn synthesizer with siren phase and mute toggle
+  useEffect(() => {
+    if (!audioRef.current) {
+      audioRef.current = new SirenAudioController();
+    }
+    const shouldPlay = soundEnabled && isWarningActive && sirenPhase.isOn;
+    audioRef.current.setTone(
+      shouldPlay,
+      shouldPlay ? activeScenario.warningClass : null
+    );
+  }, [soundEnabled, isWarningActive, sirenPhase.isOn, activeScenario.warningClass]);
+
+  // Clean up AudioContext on unmount
+  useEffect(() => {
+    return () => {
+      audioRef.current?.dispose();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const toggleSound = () => {
+    if (!audioRef.current) {
+      audioRef.current = new SirenAudioController();
+    }
+    if (!soundEnabled) {
+      audioRef.current.unlock();
+      if (activeScenario.warningClass === "Yellow" && sirenElapsedSec >= 30) {
+        setSirenElapsedSec(0);
+      }
+      setSoundEnabled(true);
+    } else {
+      audioRef.current.stop();
+      setSoundEnabled(false);
+    }
+  };
+
+  const handleAuditionStage = (stage: "yellow" | "orange" | "red") => {
+    if (!audioRef.current) {
+      audioRef.current = new SirenAudioController();
+    }
+    audioRef.current.unlock();
+    setScenarioId(stage);
+    setSirenElapsedSec(0);
+    setSoundEnabled(true);
+    setActiveTab("overview");
+  };
+
   const { readings, nowSlot } = useMemo(
     () => buildDaySeries(day, activeScenario, thresholds),
     [day, activeScenario, thresholds]
@@ -141,8 +264,24 @@ export function DashboardShell() {
     );
   };
 
+  const stageTheme =
+    activeScenario.warningClass !== "Normal"
+      ? STAGE_THEME[activeScenario.warningClass]
+      : null;
+
   return (
     <div className="min-h-screen px-4 py-5 sm:px-7 sm:py-7 max-w-[1380px] mx-auto">
+      {/* WCAG-safe screen-edge emergency vignette synced to siren ON phase */}
+      {isWarningActive && stageTheme?.vignetteShadow && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 z-30 transition-opacity duration-500 ${
+            sirenPhase.isOn ? "opacity-100 animate-vignette-breathe" : "opacity-0"
+          }`}
+          style={{ boxShadow: stageTheme.vignetteShadow }}
+        />
+      )}
+
       {/* Top Header Bar matching inspo */}
       <header className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
@@ -158,10 +297,18 @@ export function DashboardShell() {
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Status Pill 1: Now · Warning Class */}
           <div className="glass-pill rounded-full px-3.5 py-2 text-[13px] flex items-center gap-1.5 tabular-nums">
-            <span
-              className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: PILL_DOT_COLOR[activeScenario.warningClass] }}
-            />
+            <span className="relative flex h-2.5 w-2.5 items-center justify-center">
+              {isWarningActive && sirenPhase.isOn && (
+                <span
+                  className="absolute inline-flex h-full w-full rounded-full animate-beacon-ring"
+                  style={{ backgroundColor: PILL_DOT_COLOR[activeScenario.warningClass] }}
+                />
+              )}
+              <span
+                className="relative inline-flex h-2 w-2 rounded-full"
+                style={{ backgroundColor: PILL_DOT_COLOR[activeScenario.warningClass] }}
+              />
+            </span>
             <span className="text-[#6f6d66]">Now ·</span>
             <strong className="font-semibold text-[#1e1e1c]">
               {activeScenario.warningClass === "OUT_OF_RANGE_HIGH"
@@ -180,6 +327,27 @@ export function DashboardShell() {
               · {activeScenario.rssiDbm} dBm
             </span>
           </div>
+
+          {/* Siren Audio Toggle Pill */}
+          <button
+            type="button"
+            onClick={toggleSound}
+            title="Toggle simulated 30-second horn siren audio"
+            className={`glass-pill rounded-full px-3.5 py-2 text-[13px] font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+              soundEnabled
+                ? isWarningActive
+                  ? "ring-1 ring-[#c24136]/40 text-[#9e2c23]"
+                  : "ring-1 ring-[#4f845b]/40 text-[#3d6b48]"
+                : "text-[#5c5952] hover:text-[#1e1e1c]"
+            }`}
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5" />
+            )}
+            <span>{soundEnabled ? "Siren: On" : "Siren: Muted"}</span>
+          </button>
 
           {/* Demo Scenario Selector Pill */}
           <div className="glass-pill rounded-full px-3 py-1.5 flex items-center gap-1.5">
@@ -300,18 +468,131 @@ export function DashboardShell() {
         </div>
       )}
 
+      {/* Synchronized Live Siren & IP65 LED Beacon Banner (Yellow / Orange / Red / Blind-Zone) */}
+      {isWarningActive && stageTheme && (
+        <div
+          className={`mb-4 rounded-[20px] border px-4 py-3 backdrop-blur-md transition-all duration-300 ${stageTheme.bgClass} ${stageTheme.borderClass}`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {/* Pulsing IP65 Visual LED Beacon */}
+              <div className="relative flex h-8 w-8 items-center justify-center shrink-0">
+                {sirenPhase.isOn && (
+                  <span
+                    className="absolute inset-0 rounded-full animate-beacon-ring"
+                    style={{ backgroundColor: stageTheme.color }}
+                  />
+                )}
+                <span
+                  className="relative flex h-4 w-4 rounded-full border-2 border-white shadow-sm transition-all duration-300"
+                  style={{
+                    backgroundColor: sirenPhase.isOn ? stageTheme.color : "#b6b1a6",
+                    boxShadow: sirenPhase.isOn
+                      ? `0 0 14px ${stageTheme.color}`
+                      : "none",
+                  }}
+                />
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="text-[12.5px] font-bold tracking-wide"
+                    style={{ color: stageTheme.color }}
+                  >
+                    {stageTheme.title}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums transition-colors duration-200 ${
+                      sirenPhase.isOn
+                        ? "text-white"
+                        : "bg-white/70 text-[#6f6d66]"
+                    }`}
+                    style={
+                      sirenPhase.isOn
+                        ? { backgroundColor: stageTheme.color }
+                        : undefined
+                    }
+                  >
+                    {sirenPhase.isOn ? "HORN ON" : "HORN OFF"}
+                  </span>
+                </div>
+                <p className="text-[12.5px] text-[#4a4842] tabular-nums">
+                  WL {activeScenario.currentWlM.toFixed(2)} m ·{" "}
+                  {activeScenario.activePatternLabel} ·{" "}
+                  {sirenPhase.elapsedSec.toFixed(1)}s / 30.0s
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {activeScenario.warningClass === "Yellow" &&
+                sirenElapsedSec >= 30 && (
+                  <button
+                    type="button"
+                    onClick={() => setSirenElapsedSec(0)}
+                    className="glass-pill rounded-full px-3 py-1.5 text-[12px] font-medium text-[#1e1e1c] inline-flex items-center gap-1.5 cursor-pointer hover:bg-white"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Replay 30s
+                  </button>
+                )}
+
+              <button
+                type="button"
+                onClick={toggleSound}
+                className="rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-white inline-flex items-center gap-1.5 shadow-xs transition-opacity hover:opacity-90 cursor-pointer"
+                style={{ backgroundColor: stageTheme.color }}
+              >
+                {soundEnabled ? (
+                  <>
+                    <VolumeX className="w-3.5 h-3.5" />
+                    Mute Siren
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5" />
+                    Play Siren
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* 30-second live progress bar */}
+          <div className="mt-2.5 h-1.5 w-full rounded-full bg-white/55 overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-200"
+              style={{
+                width: `${sirenPhase.progressPct}%`,
+                backgroundColor: stageTheme.color,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Main Content Views */}
       {activeTab === "overview" && (
         <main className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           {/* Left Column (approx 68% -> 8/12 cols) */}
           <div className="lg:col-span-8 flex flex-col gap-4">
-            <WaterLevelChart
-              day={day}
-              onDayChange={setDay}
-              readings={readings}
-              nowSlot={nowSlot}
-              thresholds={thresholds}
-            />
+            <div
+              className="rounded-[24px] transition-shadow duration-300"
+              style={
+                isWarningActive && sirenPhase.isOn && stageTheme
+                  ? { boxShadow: `0 0 0 2px ${stageTheme.color}55` }
+                  : undefined
+              }
+            >
+              <WaterLevelChart
+                day={day}
+                onDayChange={setDay}
+                readings={readings}
+                nowSlot={nowSlot}
+                thresholds={thresholds}
+              />
+            </div>
             <SevenDayChart days={sevenDays} />
           </div>
 
@@ -342,6 +623,7 @@ export function DashboardShell() {
           userRole={userRole}
           onUpdateThresholds={setThresholds}
           onResetThresholds={() => setThresholds(DEFAULT_THRESHOLDS)}
+          onAuditionStage={handleAuditionStage}
         />
       )}
 
